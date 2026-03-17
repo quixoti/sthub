@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title> | Auto-Hide Navigation</title>
+   <!-- Include Chart.js -->
+   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   <style>
+       * {
+           margin: 0;
+           padding: 0;
+           box-sizing: border-box;
+           font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+       }
+ 
+       body {
+           background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+           min-height: 100vh;
+           overflow-x: hidden;
+       }
+ 
+       /* Main container */
+       .container {
+           display: flex;
+           min-height: 100vh;
+           position: relative;
+       }
+ 
+       /* Dashboard styles */
+       .dashboard {
+           width: 280px;
+           background: linear-gradient(180deg, #2C3E50 0%, #1A252F 100%);
+           color: white;
+           padding: 20px 0;
+           position: fixed;
+           left: 0;
+           top: 0;
+           height: 100vh;
+           overflow-y: auto;
+           transition: transform 0.3s ease-in-out;
+           z-index: 1000;
+           box-shadow: 2px 0 10px rgba(0, 0, 0, 0.3);
+       }
+ 
+       /* Auto-hide functionality */
+       .dashboard.hidden {
+           transform: translateX(-100%);
+       }
+ 
+       /* Dashboard header */
+       .dashboard-header {
+           padding: 20px;
+           text-align: center;
+           border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+           margin-bottom: 20px;
+       }
+ 
+       .dashboard-header h2 {
+           font-size: 24px;
+           font-weight: 300;
+           letter-spacing: 2px;
+       }
+ 
+       .dashboard-header h2 span {
+           color: #667eea;
+           font-weight: 600;
+       }
+ 
+       /* Dashboard menu */
+       .dashboard-menu {
+           list-style: none;
+       }
+ 
+       .menu-item {
+           margin-bottom: 5px;
+       }
+ 
+       .menu-btn {
+           width: 100%;
+           padding: 15px 25px;
+           background: transparent;
+           border: none;
+           color: rgba(255, 255, 255, 0.8);
+           text-align: left;
+           font-size: 16px;
+           cursor: pointer;
+           display: flex;
+           align-items: center;
+           transition: all 0.3s;
+           border-left: 4px solid transparent;
+       }
+ 
+       .menu-btn:hover {
+           background: rgba(255, 255, 255, 0.1);
+           color: white;
+           border-left-color: #667eea;
+       }
+ 
+       .menu-btn i {
+           margin-right: 10px;
+           width: 20px;
+           font-style: normal;
+       }
+ 
+       /* Dropdown menu */
+       .dropdown {
+           list-style: none;
+           background: rgba(0, 0, 0, 0.2);
+           max-height: 0;
+           overflow: hidden;
+           transition: max-height 0.3s ease-out;
+       }
+ 
+       .dropdown.show {
+           max-height: 300px;
+       }
+ 
+       .dropdown li {
+           padding: 10px 25px 10px 54px;
+           font-size: 14px;
+           color: rgba(255, 255, 255, 0.6);
+           cursor: pointer;
+           transition: all 0.2s;
+       }
+ 
+       .dropdown li:hover {
+           background: rgba(102, 126, 234, 0.3);
+           color: white;
+           padding-left: 60px;
+       }
+ 
+       /* Main content area */
+       .main-content {
+           flex: 1;
+           margin-left: 280px;
+           padding: 30px;
+           transition: margin-left 0.3s ease-in-out;
+           min-height: 100vh;
+       }
+ 
+       .main-content.expanded {
+           margin-left: 0;
+       }
+ 
+       /* Content cards */
+       .content-card {
+           background: rgba(255, 255, 255, 0.95);
+           backdrop-filter: blur(10px);
+           border-radius: 15px;
+           padding: 30px;
+           box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+           max-width: 800px;
+           margin: 0 auto;
+       }
+ 
+       .content-card h2 {
+           color: #2C3E50;
+           margin-bottom: 20px;
+           border-bottom: 2px solid #667eea;
+           padding-bottom: 10px;
+       }
+ 
+       .content-card h3 {
+           color: #34495E;
+           margin: 15px 0;
+       }
+
+       /* Analytics Dashboard Style */
+       .analytics-header {
+            text-align: center;
+            margin-bottom: 30px;
+       }
+
+       .analytics-header h1 {
+            font-size: 32px;
+            color: #2C3E50;
+            margin-bottom: 10px;
+       }
+
+       .analytics-header p {
+            color: #667eea;
+            font-size: 18px;
+            font-weight: 600;
+       }
+
+       /* Stats Cards */
+       .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+       }
+       
+       .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            transition: transform 0.3s; 
+       }
+
+       .stat-card:hover {
+            transform: translateY(-5px);
+       }
+
+       .stat-card h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+            color: rgba(255, 255, 255, 0.9); 
+       }
+
+       .stat-number {
+            font-size: 14px; 
+            opacity: 0.8;
+       }
+
+       /* Charts container */
+       .chart-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+       }
+
+       .chart-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+       }
+
+       .chart-card h3{
+            color: #2C3E50;
+            margin-bottom: 20px;
+            text-align: center;
+       }
+
+       .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+       }
+
+       /* Recent registrations table */
+       .recent-registration {
+            margin-top: 40px;
+       } 
+
+       .recent-registration h3 {
+            color: #2C3E50;
+            margin-bottom: 20px;
+       }
+
+       .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+       }
+
+       table {
+            width: 100%;
+            border-collapse: collapse;
+       }
+
+       th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px;
+            text-align: left;    
+       }
+
+       td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #E0E0E0;
+            color: #2C3E50;
+       }
+
+       tr:hover {
+            background: #F5F5F5;
+       }
+        
+       /* Personal info form */
+       .info-form {
+           display: grid;
+           gap: 20px;
+       }
+ 
+       .form-group {
+           display: flex;
+           flex-direction: column;
+       }
+ 
+       .form-group label {
+           font-weight: 600;
+           color: #2C3E50;
+           margin-bottom: 5px;
+       }
+
+ 
+       .form-group input, .form-group select {
+           padding: 12px;
+           border: 2px solid #E0E0E0;
+           border-radius: 8px;
+           font-size: 16px;
+           transition: border-color 0.3s;
+       }
+ 
+       .form-group input:focus, .form-group select:focus {
+           outline: none;
+           border-color: #667eea;
+       }
+
+       .form-group select {
+            background: white;
+            cursor: pointer; 
+       }
+ 
+       /* Info display */
+       .info-display {
+           background: #F8F9FA;
+           padding: 20px;
+           border-radius: 10px;
+           margin-top: 20px;
+       }
+ 
+       .info-display p {
+           margin: 10px 0;
+           padding: 10px;
+           background: white;
+           border-radius: 5px;
+           box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+       }
+ 
+       .info-display strong {
+           color: #667eea;
+           width: 100px;
+           display: inline-block;
+       }
+ 
+       /* Campus info */
+       .campus-info {
+           display: grid;
+           grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+           gap: 20px;
+           margin-top: 20px;
+       }
+ 
+       .campus-card {
+           background: white;
+           padding: 20px;
+           border-radius: 10px;
+           text-align: center;
+           box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+           transition: transform 0.3s;
+       }
+ 
+       .campus-card:hover {
+           transform: translateY(-5px);
+       }
+ 
+       .campus-card h4 {
+           color: #2C3E50;
+           margin-bottom: 10px;
+       }
+ 
+       .campus-card p {
+           color: #667eea;
+           font-weight: 600;
+       }
+ 
+       /* Selection display */
+       .selection-display {
+           background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+           color: white;
+           padding: 15px;
+           border-radius: 10px;
+           margin-bottom: 20px;
+           font-weight: 600;
+           text-align: center;
+       }
+ 
+       /* Welcome section */
+       .welcome-section {
+           text-align: center;
+           padding: 40px 0;
+       }
+
+ 
+       .welcome-section h1 {
+           font-size: 36px;
+           color: white;
+           text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+           margin-bottom: 20px;
+       }
+ 
+       /* Trigger area for showing dashboard */
+       .dashboard-trigger {
+           position: fixed;
+           left: 0;
+           top: 0;
+           width: 20px;
+           height: 100vh;
+           z-index: 999;
+       }
+
+       /* Action buttons */
+       .action-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+       }
+
+       .action-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+       }
+ 
+       /* Responsive design */
+       @media (max-width: 768px) {
+           .dashboard {
+               width: 240px;
+           }
+           
+           .main-content {
+               margin-left: 240px;
+               padding: 20px;
+           }
+           
+           .content-card {
+               padding: 20px;
+           }
+
+           .charts-container {
+                grid-template-columns: 1fr;
+           }
+
+           .stop-number {
+                font-size: 32px;
+           }
+       }
+   </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Dashboard Trigger Area -->
+         <div class="dashboard-trigger" id="dashboardTrigger"></div>
+    
+       <!-- Dashboard Sidebar -->
+        <div class="dashboard" id="dashboard">
+            <div class="dashboard-header">
+                <h2>Student<span>Hub</span></h2>
+            </div>
+
+            <ul class="dashboard-menu">
+                <!--Home -->
+                <li class="menu-item">
+                    <button class="menu-btn" onclick="showHome()">
+                        <i>🏠</i>Home
+                    </button>
+                </li>
+
+                <!-- Analytics Dashboard -->
+                 <li class="menu-item">
+                    <button class="menu-btn" onclick="showAnalytics()">
+                        <i>📊</i> Analytics Dashboard
+                    </button>
+                 </li>
+                
+                <!--Program Dropdown-->
+                <li class="menu-item">
+                    <button class="menu-btn" onclick="toggleDropdown('programsDropdown')">
+                        <i>📚</i>Programs ▼
+                    </button>
+                    <ul class="dropdown" id="programsDropdown">
+                        <li onclick="selectProgram('BSIS')">BSIS - Information Systems</li>
+                        <li onclick="selectProgram('BSCS')">BSCS - Computer Science</li>
+                        <li onclick="selectProgram('BSA')">BSA - Accountancy</li>
+                        <li onclick="selectProgram('BSMA')">BSMA - Management Accountancy</li>
+                        <li onclick="selectProgram('BSBA')">BSBA - Business Administration</li>
+                        <li onclick="selectProgram('BSFM')">BSFM - Financial Management</li>
+                        <li onclick="selectProgram('BSHR')">BSHR - Human Resource</li>
+                        <li onclick="selectProgram('BSHM')">BSHM - Hospitality Management</li>
+                        <li onclick="selectProgram('BEED')">BEEd - Elementary Education</li>
+                        <li onclick="selectProgram('BSED')">BSEd - Secondary Education</li>
+                        <li onclick="selectProgram('AB')">AB - Liberal Arts</li>
+                    </ul>
+                </li>
+
+                <!--Year Dropdown-->
+                <li class="menu-item">
+                    <button class="menu-btn" onclick="toggleDropdown('yearDropdown')">
+                        <i>👩‍🎓</i>Year ▼
+                    </button>
+                    <ul class="dropdown" id="yearDropdown">
+                        <li onclick="selectYear('First Year')">First Year</li>
+                        <li onclick="selectYear('Second Year')">Second Year</li>
+                        <li onclick="selectYear('Third Year')">Third Year</li>
+                        <li onclick="selectYear('Fourth Year')">Fourth Year</li>
+                        <li onclick="selectYear('Irregular')">Irregular</li>
+                    </ul>
+                </li>
+                
+                <!--Campus Dropdown-->
+                <li class="menu-item">
+                    <button class="menu-btn" onclick="toggleDropdown('campusDropdown')">
+                        <i>🏫</i>Campus ▼
+                    </button>
+                    <ul class="dropdown" id="campusDropdown">
+                        <li onclick="selectCampus('Taytay')">Taytay</li>
+                        <li onclick="selectCampus('Cubao')">Cubao</li>
+                        <li onclick="selectCampus('Fairview')">Fairview</li>
+                    </ul>
+                </li>
+                
+                <!-- Personal Info Dropdown -->
+                <!-- ☆*: .｡. o(≧▽≦)o .｡.:*☆ -->
+                <li class="menu-item">
+                    <button class="menu-btn" onclick="toggleDropdown('infoDropdown')">
+                        <i>🤵</i> Personal Info ▼
+                    </button>
+                    <ul class="dropdown" id="infoDropdown">
+                        <li onclick="showPersonalInfo()">View/Edit Personal Info</li>
+                        <li onclick="showStudentList()">View all Students</li>
+                    </ul>
+                </li>
+
+                <!-- Courses Dropdown -->
+                 <li class="menu-item">
+                    <button class="menu-btn" onclick="toggleDropdown('coursesDropdown')">
+                        <i>📖</i> Courses ▼
+                    </button>
+                    <ul class="dropdown" id="coursesDropdown">
+                        <li onclick="showCourses('First Year Courses')">First Year Courses</li>
+                        <li onclick="showCourses('Second Year Courses')">Second Year Courses</li>
+                        <li onclick="showCourses('Third Year Courses')">Third Year Courses</li>
+                        <li onclick="showCourses('Fourth Year Courses')">Fourth Year Courses</li>
+                        <li onclick="showCourses('Electives')">Electives</li>
+                    </ul>
+                 </li>
+            </ul>
+        </div>
+
+        <!-- Main Content Area-->
+         <div class="main-content" id="mainContent">
+            <div class="content-card" id="contentCard">
+                <div class="welcome-section" id="welcomeSection">
+                    <h1>Welcome to StudentHub Dashboard</h1>
+                    <p>Select an option from the menu to get started.</p>
+                </div>
+
+                <div id="dynamicContent"></div>
+            </div>
+         </div>
+        </div>
+
+<script>
+    // Dashboard auto-hide functionality
+    const dashboard = document.getElementById('dashboard');
+    const mainContent = document.getElementById('mainContent');
+    const trigger = document.getElementById('dashboardTrigger');
+    let hideTimeout;
+
+    // Student database (simulated)
+    let students = JSON.parse(localStorage.getItem('students'))  ||  [
+        { id: 1001, name: 'Louie Furahinal', program: 'BSIS', year: 'First Year', campus: 'Fairview', email: 'louielouie@email.com', mobile: '09090909090', regDate: '2026-03-16'},
+        { id: 1002, name: 'Tien Mapagmahal', program: 'BSBA', year: 'Second Year', campus: 'Cubao', email: 'tienmapagmahal@email.com', mobile: '096767676767', regDate: '2026-03-16'},
+        { id: 1003, name: 'Tien Mapagiyak', program: 'BSIS', year: 'First Year', campus: 'Fairview', email: 'tientien1@email.com', mobile: '09891234567', regDate: '2026-03-16'},
+        { id: 1004, name: 'Tien Mapagmaktol', program: 'BSIS', year: 'First Year', campus: 'Taytay', email: 'tientien2@email.com', mobile: '09123456783', regDate: '2026-03-16'},
+        { id: 1005, name: 'Tien Mapagtoma', program: 'BSIS', year: 'First Year', campus: 'Cubao', email: 'tienimissu143@email.com', mobile: '09467391831', regDate: '2026-03-16'}
+    ];
+
+    let nextId = 1006;
+
+    // Chart instances 
+    let programChart, campusChart, yearChart;
+
+    // Show dashboard when mouse enters trigger area or dashboard 
+    function showDashboard(){
+        clearTimeout(hideTimeout);
+        dashboard.classList.remove('hidden');
+        mainContent.classList.add('expanded');
+    }
+
+    // Hide dashboard when mouse leave both trigger and dashboard 
+    function hideDashboard() {
+        hideTimeout = setTimeout(() => {
+            if (!dashboard.matches(':hover') && !trigger.matches(':hover')) {
+                dashboard.classList.add('hidden');
+                mainContent.classList.remove('expanded');
+            }
+        }, 300);
+    }
+
+    // Event Listener for auto-hide
+    trigger.addEventListener('mouseenter', showDashboard);
+    dashboard.addEventListener('mouseenter', showDashboard);
+
+    trigger.addEventListener('mouseleave', hideDashboard);
+    dashboard.addEventListener('mouseleave', hideDashboard);
+
+    // Toggle dropdown menus
+    function toggleDropdown(dropdownld) {
+        const dropdown = document.getElementById(dropdownld);
+        dropdown.classList.toggle('show');
+    };
+
+    // Close all dropdowns
+    function closeAllDropdowns() {
+        const dropdowns = document.querySelectorAll('.dropdown');
+        dropdowns.forEach(dropdown => {
+            dropdown.classList.remove('show');
+        });
+    }
+
+    // Show home content
+    function showHome() {
+        closeAllDropdowns();
+        document.getElementById('dynamicContent').innerHTML = ``;
+        document.getElementById('welcomeSection').style.display = `block`;
+    }
+
+    // Show analytics dashboard
+    function showAnalytics() {
+        closeAllDropdowns();
+        document.getElementById('welcomeSection').style.display = `none`;
+
+        // Calculate statistics
+        const totalStudents = students.length;
+        const programs = CountByProperty('program');
+        const campuses = CountByProperty('campus');
+        const years = CountByProperty('year');
+
+        // Get recent registrations (last 5)
+        const recentStudents = [...students].reverse().slice(0, 5);
+
+        document.getElementById('dynamicContent').innerHTML = `
+            <div class="analytics-header"> 
+                <h1>📊 Real-Time Analytics Dashboard </h1>
+                <p>Live Student Registration Statistics</p>    
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <h3>Total Students</h3>
+                    <div class="stop-number">${totalStudents}</div>
+                    <div class="stat-label">Registered</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Programs</h3>
+                    <div class="stop-number">${Object.keys(programs).length}</div>
+                    <div class="stat-label">Active Programs</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Campuses</h3>
+                    <div class="stop-number">${Object.keys(campuses).length}</div>
+                    <div class="stat-label">Locations</div>
+                </div>
+                <div class="stat-card">
+                    <h3>This Week</h3>
+                    <div class="stop-number">${getThisWeekRegistrations()}</div>
+                    <div class="stat-label">New Students</div>
+                </div>
+            </div>
+
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h3>Students by Program</h3>
+                    <div class="chart-container">
+                        <canvas id="programChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3>Students by Campus</h3>
+                    <div class="chart-container">
+                        <canvas id="campusChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h3>Students by Year</h3>
+                    <div class="chart-container">
+                        <canvas id="yearChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="recent-registrations">
+                <h3>📃 Recent Registrations</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Name</th>
+                                <th>Program</th>
+                                <th>Year</th>
+                                <th>Campus</th>
+                                <th>Registration Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${recentStudents.map(student => `
+                                <tr>
+                                    <td>${student.id}</td>
+                                    <td>${student.name}</td>
+                                    <td>${student.program}</td>
+                                    <td>${student.year}</td>
+                                    <td>${student.campus}</td>
+                                    <td>${student.regDate}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>            
+        `;
+
+        // Initialize charts after content is loaded
+        setTimeout(() => {
+            createProgramChart(programs);
+            createCampusChart(campuses);
+            createYearChart(years);
+        }, 100);
+    }
+
+        // Helper function to count by property
+        function CountByProperty(property) {
+            const counts = {};
+            students.forEach(student => {
+                const value = student[property];
+                counts[value] = (counts[value] || 0) + 1;
+            });
+            return counts;
+        }
+
+        // Get registrations from this week
+        function getThisWeekRegistrations() {
+            const today = new Date();
+            const thisWeek = students.filter(student => {
+                const regDate = new Date(student.regDate);
+                const diffTime = Math.abs(today - regDate);
+                const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                return diffDays <= 7;
+            });
+            return thisWeek.length;
+        }
+
+        // Create program chart (Pie Chart)
+        function createProgramChart(data) {
+            const ctx = document.getElementById('programChart').getContext('2d');
+            if (programChart) programChart.destroy();
+
+            programChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: Object.keys(data), 
+                        datasets: [{
+                            data: Object.values(data),
+                            backgroundColor: [
+                                '#FF6384',
+                                '#36A2EB',
+                                '#FFCE56',
+                                '#4BC0C0',
+                                '#9966FF'
+                            ],
+                            borderWidth: 1
+                        }]
+                },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+            });
+        }
+
+        // Create campus chart (Bar Chart)
+        function createCampusChart(data) {
+            const ctx = document.getElementById('campusChart').getContext('2d');
+            if (campusChart) campusChart.destroy();
+            
+            campusChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{
+                        label: 'Number of Students',
+                        data: Object.values(data),
+                        backgroundColor: [
+                            'rgba(102, 126, 234, 0.8)',
+                            'rgba(118, 75, 162, 0.8)',
+                            'rgba(255, 99, 132, 0.8)'
+                        ],
+                        borderColor: [
+                            '#667eea',
+                            '#764ba2',
+                            '#ff6384'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+        // Create year chart (Bar Chart)
+        function createYearChart(data) {
+            const ctx = document.getElementById('yearChart').getContext('2d');
+            if (yearChart) yearChart.destroy();
+            
+            yearChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(data),
+                    datasets: [{
+                        label: 'Number of Students',
+                        data: Object.values(data),
+                        backgroundColor: 'rgba(75, 192, 192, 0.8)',
+                        borderColor: 'rgb(75, 192, 192)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+
+
+    // Store selected values
+    let selectedProgram = '';
+    let selectedYear = '';
+    let selectedCampus = '';
+    
+    // Select program
+    function selectProgram(program) {
+        selectedProgram = program;
+        displaySelection();
+        closeAllDropdowns();
+    }
+
+    // Select year
+    function selectYear(year) {
+        selectedYear = year;
+        displaySelection();
+        closeAllDropdowns();
+    }
+
+    // Select campus
+    function selectCampus(campus) {
+        selectedCampus = campus;
+        displaySelection();
+        closeAllDropdowns();
+    }
+
+    // Display campus information
+    function displayCampusInfo(campus) {
+        document.getElementById('welcomeSection').style.display = 'none';
+
+        let campusDetails = '';
+        switch(campus) {
+            case 'Taytay':
+                campusDetails = 'Rizal Province, 📞 (02) 123-5678';
+                break;
+            case 'Cubao':
+                campusDetails = 'Aurora Blvd., Cubao, Quezon City, 📞(02) 876-4321'
+                break;
+            case 'Fairview':
+                campusDetails = 'Regalado Ave., Fairview, Quezon City, 📞(02) 676-7676'
+                break; 
+        }
+
+        document.getElementById('dynamicContent').innerHTML = `<h2> ${campus} Campus </h2>
+        <div class="campus-info">
+            <div class="campus-card">
+                <h4>Location</h4>
+                <p>${campusDetails.split(',')[0]}</p>
+            </div>
+            <div class="campus-card">
+                <h4>Location</h4>
+                <p>${campusDetails.split(',')[1]}</p>
+            </div>
+            <div class="campus-card">
+                <h4>Program Offered</h4>
+                <p>BSIS, BSBA, BSHM, BSA</p>
+            </div>
+        </div>
+        <div class="selection-display">
+            Selected: ${campus} Campus
+        </div>
+        `;
+    }
+
+    // Display current selections
+    function displaySelection() {
+        document.getElementById('welcomeSection').style.display = 'none';
+
+        document.getElementById('dynamicContent').innerHTML =  `<h2>Your Selection</h2>
+        <div class="selection-display">
+            <p>Program: ${selectedProgram || 'Not Selected'}</p>
+            <p>Year: ${selectedYear || 'Not Selected'}</p>
+            <p>Campus: ${selectedCampus || 'Not Selected'}</p>
+        </div>
+        <p>Click on personal info to enter your details.</p>
+        `;
+    };
+
+    // Show personal information form
+    function showPersonalInfo() {
+        closeAllDropdowns();
+        document.getElementById('welcomeSection').style.display = 'none';
+        
+        document.getElementById('dynamicContent').innerHTML = `
+        <h2>📝 Student Registration Form</h2>
+        <div class="info-form">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="fullName" placeholder="Enter your full name.">
+            </div>
+            <div class="form-group">
+                <label>Program</label>
+                <select id="programSelect" required>
+                    <option value="">Select Program</option>
+                    <option value="BSIS">BSIS - Information Systems</option>
+                    <option value="BSCS">BSCS - Computer Science</option>
+                    <option value="BSA">BSA - Accountancy</option>
+                    <option value="BSMA">BSMA - Management Accountancy</option>
+                    <option value="BSBA">BSBA - Business Administration</option>
+                    <option value="BSFM">BSFM - Financial Management</option>
+                    <option value="BSHR">BSHR - Human Resource</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Year level</label>
+                <select id="yearSelect" required>
+                    <option value="">Select Year</option>
+                    <option value="First Year">First Year</option>
+                    <option value="Second Year">Second Year</option>
+                    <option value="Third Year">Third Year</option>
+                    <option value="Fourth Year">Fourth Year</option>
+                    <option value="Irregular">Irregular</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Campus</label>
+                <select id="campusSelect" required>
+                    <option value="">Select Campus</option>
+                    <option value="Taytay">Taytay Campus</option>
+                    <option value="Cubao">Cubao Campus</option>
+                    <option value="Fairview">Fairview Campus</option>
+                </select>
+            </div>            
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="Enter your email address.">
+            </div>
+            <div class="form-group">
+                <label>Mobile Number</label>
+                <input type="tel" id="mobile" placeholder="Enter your mobile number.">
+            </div>
+            <button class="action-btn" onclick="registerStudent()">
+                ✅ Register Student
+            </button>
+        </div>
+        <div id="infoDisplay" class="info-display" style="display: none;"></div>
+        `;
+    }
+
+    // Register new student
+    function registerStudent() {
+        const name = document.getElementById('fullName').value;
+        const program = document.getElementById('programSelect').value;
+        const year = document.getElementById('yearSelect').value;
+        const campus = document.getElementById('campusSelect').value;
+        const email = document.getElementById('email').value;
+        const mobile = document.getElementById('mobile').value;
+
+        if (!name || !email || !mobile) {
+            alert('Please fill in all fields.');
+            return;
+        }
+
+        // Create new student object
+        const newStudent = {
+            id: nextId++,
+            name: name,
+            program: program,
+            year: year,
+            campus: campus,
+            email: email,
+            mobile: mobile,
+            regDate: new Date().toISOString().split('T')[0]
+        };
+
+
+        // Add to students array
+        students.push(newStudent);
+
+        // Save to local storage
+        localStorage.setItem('students', JSON.stringify(students));
+
+        // Show success message
+        document.getElementById('infoDisplay').style.display = 'block';
+        document.getElementById('infoDisplay').innerHTML = `
+            <h3>✅ Student Registered Successfully!</h3>
+            <p><strong>Student ID:</strong> ${newStudent.id}</p>
+            <p><strong>Name:</strong> ${newStudent.name}</p>
+            <p><strong>Program:</strong> ${newStudent.program}</p>
+            <p><strong>Year:</strong> ${newStudent.year}</p>
+            <p><strong>Campus:</strong> ${newStudent.campus}</p>
+            <p><strong>Email Add.:</strong> ${newStudent.email}</p>
+            <p><strong>Mobile No.:</strong> ${newStudent.mobile}</p>
+            <p><strong>Registration Date:</strong>${newStudent.regDate}</p>
+            <button class="action-btn" onclick="showAnalytics()" style="margin-top: 15px;">
+                📊 View Updated Analytics
+            </button>
+        `;
+
+        // Clear Form
+        document.getElementById('fullName').value = "";
+        document.getElementById('programSelect').value = "";
+        document.getElementById('yearSelect').value = "";
+        document.getElementById('campusSelect').value = "";
+        document.getElementById('email').value = "";
+        document.getElementById('mobile').value = "";
+    }
+
+    // Show all students list
+        function showStudentList() {
+            closeAllDropdowns();
+            document.getElementById('welcomeSection').style.display = 'none';
+            
+            document.getElementById('dynamicContent').innerHTML = `
+                <h2>📋 All Registered Students (${students.length})</h2>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Program</th>
+                                <th>Year</th>
+                                <th>Campus</th>
+                                <th>Email</th>
+                                <th>Mobile</th>
+                                <th>Reg. Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${students.map(student => `
+                                <tr>
+                                    <td>${student.id}</td>
+                                    <td>${student.name}</td>
+                                    <td>${student.program}</td>
+                                    <td>${student.year}</td>
+                                    <td>${student.campus}</td>
+                                    <td>${student.email}</td>
+                                    <td>${student.mobile}</td>
+                                    <td>${student.regDate}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+                <button class="action-btn" onclick="showAnalytics()" style="margin-top: 20px;">
+                    📊 View Analytics Dashboard
+                </button>
+            `;
+        }
+
+    // Show courses 
+    function showCourses(coursesType) {
+        closeAllDropdowns();
+        document.getElementById('welcomeSection').style.display = 'none';
+
+        const courses = {
+            'First Year Courses': ['Math 101', 'English 101', 'Filipino 101', 'Introduction to Computing'],
+            'Second Year Courses': ['Programming 1', 'Database Management', 'Web Development', 'Accounting Basics'],
+            'Third Year Courses': ['System Analysis', 'Network Security', 'Business Analytics', 'Research Methods'],
+            'Fourth Year Courses': ['Capstone Project', 'Internship', 'Professional Ethics', 'Entrepreneurship'],
+            'Electives': ['Mobile Development', 'Cloud Computing', 'Digital Marketing', 'AI']
+        };
+
+        const courseList = courses[coursesType] || [];
+
+        document.getElementById('dynamicContent').innerHTML = `
+        <h2>${coursesType}</h2>
+        <div class="campus-info">
+            ${courseList.map(course =>` 
+                <div class="campus-card">
+                    <h4>${course}</h4>
+                    <p>3 units</p>
+                </div>
+            `).join('')}
+            </div>
+            <div class="selection-display">
+                Total courses: ${courseList.length}
+            </div>
+        `;
+    }
+
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(event) {
+        if (!event.target.classList.contains('menu-btn')) {
+            closeAllDropdowns();
+        }
+    });
+
+    // Initialize with home view 
+    showHome();
+</script>
