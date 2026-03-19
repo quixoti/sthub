@@ -145,12 +145,12 @@
  
        /* Content cards */
        .content-card {
-           background: rgba(255, 255, 255, 0.95);
+           background: rgba(255, 255, 255, 0.8);
            backdrop-filter: blur(10px);
            border-radius: 15px;
            padding: 30px;
            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-           max-width: 800px;
+           max-width: 1500px;
            margin: 0 auto;
        }
  
@@ -255,10 +255,12 @@
        }
 
        .table-container {
-            overflow-x: auto;
+            margin-top: 20px;
+            overflow-x: hidden;
             background: white;
             border-radius: 10px;
             box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+
        }
 
        table {
@@ -384,18 +386,27 @@
  
        /* Welcome section */
        .welcome-section {
+            background: rgb(255, 254, 249);
            text-align: center;
            padding: 40px 0;
        }
-
  
        .welcome-section h1 {
-           font-size: 36px;
-           color: white;
+           font-size: 50px;
+           color: #764ba2;
            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
            margin-bottom: 20px;
+           font-family: 'Montserrat';
        }
- 
+       
+       .welcome-section p {
+           font-size: 20px;
+           color: rgb(0, 0, 0);
+           text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+           margin-bottom: 20px;
+           font-family: 'Montserrat';
+       }
+
        /* Trigger area for showing dashboard */
        .dashboard-trigger {
            position: fixed;
@@ -425,6 +436,80 @@
             transform: translateY(-2px);
             box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
        }
+
+       /* Student Image Styles */
+        .student-image {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #667eea;
+        }
+
+        .student-image-large {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid #667eea;
+            margin-bottom: 15px;
+        }
+
+        .image-upload-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .image-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            border: 3px dashed #667eea;
+            overflow: hidden;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .image-preview i {
+            font-size: 40px;
+            color: #999;
+        }
+
+        .upload-btn {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: inline-block;
+            margin-bottom: 10px;
+            transition: background 0.3s;
+        }
+
+        .upload-btn:hover {
+            background: #764ba2;
+        }
+
+        #imageInput {
+            display: none;
+        }
+
+        .student-profile {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
  
        /* Responsive design */
        @media (max-width: 768px) {
@@ -441,7 +526,7 @@
                padding: 20px;
            }
 
-           .charts-container {
+           .chart-container {
                 grid-template-columns: 1fr;
            }
 
@@ -571,13 +656,63 @@
     const trigger = document.getElementById('dashboardTrigger');
     let hideTimeout;
 
-    // Student database (simulated)
-    let students = JSON.parse(localStorage.getItem('students'))  ||  [
-        { id: 1001, name: 'Louie Furahinal', program: 'BSIS', year: 'First Year', campus: 'Fairview', email: 'louielouie@email.com', mobile: '09090909090', regDate: '2026-03-16'},
-        { id: 1002, name: 'Tien Mapagmahal', program: 'BSBA', year: 'Second Year', campus: 'Cubao', email: 'tienmapagmahal@email.com', mobile: '096767676767', regDate: '2026-03-16'},
-        { id: 1003, name: 'Tien Mapagiyak', program: 'BSIS', year: 'First Year', campus: 'Fairview', email: 'tientien1@email.com', mobile: '09891234567', regDate: '2026-03-16'},
-        { id: 1004, name: 'Tien Mapagmaktol', program: 'BSIS', year: 'First Year', campus: 'Taytay', email: 'tientien2@email.com', mobile: '09123456783', regDate: '2026-03-16'},
-        { id: 1005, name: 'Tien Mapagtoma', program: 'BSIS', year: 'First Year', campus: 'Cubao', email: 'tienimissu143@email.com', mobile: '09467391831', regDate: '2026-03-16'}
+    // Student database (simulated) - ADDED image property to each student
+    let students = JSON.parse(localStorage.getItem('students')) || [
+        { 
+            id: 1001, 
+            name: 'Juan Dela Cruz', 
+            program: 'BSHM', 
+            year: 'Third Year', 
+            campus: 'Taytay', 
+            email: 'juan.dela@example.com', 
+            mobile: '09171234567', 
+            regDate: '2024-02-15',
+            image: 'https://ui-avatars.com/api/?name=Juan+Dela+Cruz&size=100&background=667eea&color=fff' // NEW
+        },
+        { 
+            id: 1002, 
+            name: 'Maria Santos', 
+            program: 'BSBA', 
+            year: 'Second Year', 
+            campus: 'Cubao', 
+            email: 'maria.santos@example.com', 
+            mobile: '09182345678', 
+            regDate: '2024-02-16',
+            image: 'https://ui-avatars.com/api/?name=Maria+Santos&size=100&background=764ba2&color=fff' // NEW
+        },
+        { 
+            id: 1003, 
+            name: 'Jose Rizal', 
+            program: 'BSIS', 
+            year: 'Fourth Year', 
+            campus: 'Fairview', 
+            email: 'jose.rizal@example.com', 
+            mobile: '09193456789', 
+            regDate: '2024-02-16',
+            image: 'https://ui-avatars.com/api/?name=Jose+Rizal&size=100&background=ff6384&color=fff' // NEW
+        },
+        { 
+            id: 1004, 
+            name: 'Ana Lopez', 
+            program: 'BSHM', 
+            year: 'First Year', 
+            campus: 'Taytay', 
+            email: 'ana.lopez@example.com', 
+            mobile: '09204567890', 
+            regDate: '2024-02-17',
+            image: 'https://ui-avatars.com/api/?name=Ana+Lopez&size=100&background=36a2eb&color=fff' // NEW
+        },
+        { 
+            id: 1005, 
+            name: 'Pedro Penduko', 
+            program: 'BSA', 
+            year: 'Irregular', 
+            campus: 'Cubao', 
+            email: 'pedro.penduko@example.com', 
+            mobile: '09215678901', 
+            regDate: '2024-02-17',
+            image: 'https://ui-avatars.com/api/?name=Pedro+Penduko&size=100&background=ffce56&color=fff' // NEW
+        }
     ];
 
     let nextId = 1006;
@@ -600,6 +735,22 @@
                 mainContent.classList.remove('expanded');
             }
         }, 300);
+    }
+
+    // Image upload handling - NEW variable and function
+    let uploadedImage = null;
+
+    function previewImage(event) {
+        const reader = new FileReader();
+        reader.onload = function() {
+            const preview = document.getElementById('imagePreview');
+            const img = document.getElementById('previewImg');
+            img.src = reader.result;
+            img.style.display = 'block';
+            preview.querySelector('i').style.display = 'none';
+            uploadedImage = reader.result;
+        }
+        reader.readAsDataURL(event.target.files[0]);
     }
 
     // Event Listener for auto-hide
@@ -650,7 +801,7 @@
                 <p>Live Student Registration Statistics</p>    
             </div>
 
-            <div class="stats-grid">
+            <div class="stat-grid">
                 <div class="stat-card">
                     <h3>Total Students</h3>
                     <div class="stop-number">${totalStudents}</div>
@@ -673,7 +824,7 @@
                 </div>
             </div>
 
-            <div class="charts-container">
+            <div class="chart-container">
                 <div class="chart-card">
                     <h3>Students by Program</h3>
                     <div class="chart-container">
@@ -694,12 +845,13 @@
                 </div>
             </div>
 
-            <div class="recent-registrations">
-                <h3>📃 Recent Registrations</h3>
+            <div class="recent-registration">
+                <h3>📋 Recent-registration</h3>
                 <div class="table-container">
                     <table>
                         <thead>
                             <tr>
+                                <th>Photo</th> <!-- NEW column -->
                                 <th>Student ID</th>
                                 <th>Name</th>
                                 <th>Program</th>
@@ -711,6 +863,11 @@
                         <tbody>
                             ${recentStudents.map(student => `
                                 <tr>
+                                    <td> <!-- NEW: Image cell -->
+                                        <img src="${student.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(student.name)}&size=50&background=667eea&color=fff`}" 
+                                            alt="${student.name}" 
+                                            class="student-image">
+                                    </td>
                                     <td>${student.id}</td>
                                     <td>${student.name}</td>
                                     <td>${student.program}</td>
@@ -953,10 +1110,21 @@
     function showPersonalInfo() {
         closeAllDropdowns();
         document.getElementById('welcomeSection').style.display = 'none';
-        
+        uploadedImage = null;
+
         document.getElementById('dynamicContent').innerHTML = `
         <h2>📝 Student Registration Form</h2>
         <div class="info-form">
+            <!-- NEW: Image Upload Section -->
+            <div class="image-upload-container">
+                <div class="image-preview" id="imagePreview">
+                    <img id="previewImg" src="" style="display: none;">
+                    <i>📸</i>
+                </div>
+                <label for="imageInput" class="upload-btn">Choose Profile Image</label>
+                <input type="file" id="imageInput" accept="image/*" onchange="previewImage(event)">
+                <small style="color: #666;">Upload a profile picture (optional)</small>
+            </div>
             <div class="form-group">
                 <label>Full Name</label>
                 <input type="text" id="fullName" placeholder="Enter your full name.">
@@ -1019,12 +1187,15 @@
         const email = document.getElementById('email').value;
         const mobile = document.getElementById('mobile').value;
 
-        if (!name || !email || !mobile) {
-            alert('Please fill in all fields.');
+        if (!name || !program || !year || !campus || !email || !mobile) {
+            alert('Please fill in all fields');
             return;
         }
 
-        // Create new student object
+        // NEW: Use uploaded image or generate avatar from name
+        const image = uploadedImage || `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&size=200&background=667eea&color=fff`;
+
+        // Create new student object - ADDED image property
         const newStudent = {
             id: nextId++,
             name: name,
@@ -1033,82 +1204,98 @@
             campus: campus,
             email: email,
             mobile: mobile,
-            regDate: new Date().toISOString().split('T')[0]
+            regDate: new Date().toISOString().split('T')[0],
+            image: image  // NEW: Store the image
         };
-
 
         // Add to students array
         students.push(newStudent);
-
-        // Save to local storage
+        
+        // Save to localStorage
         localStorage.setItem('students', JSON.stringify(students));
 
-        // Show success message
+        // Show success message with image - MODIFIED to include image
         document.getElementById('infoDisplay').style.display = 'block';
         document.getElementById('infoDisplay').innerHTML = `
             <h3>✅ Student Registered Successfully!</h3>
+            <!-- NEW: Display the student image -->
+            <div style="text-align: center; margin-bottom: 20px;">
+                <img src="${image}" alt="${name}" class="student-image-large">
+            </div>
             <p><strong>Student ID:</strong> ${newStudent.id}</p>
             <p><strong>Name:</strong> ${newStudent.name}</p>
             <p><strong>Program:</strong> ${newStudent.program}</p>
             <p><strong>Year:</strong> ${newStudent.year}</p>
             <p><strong>Campus:</strong> ${newStudent.campus}</p>
-            <p><strong>Email Add.:</strong> ${newStudent.email}</p>
-            <p><strong>Mobile No.:</strong> ${newStudent.mobile}</p>
-            <p><strong>Registration Date:</strong>${newStudent.regDate}</p>
+            <p><strong>Email:</strong> ${newStudent.email}</p>
+            <p><strong>Mobile:</strong> ${newStudent.mobile}</p>
+            <p><strong>Registration Date:</strong> ${newStudent.regDate}</p>
             <button class="action-btn" onclick="showAnalytics()" style="margin-top: 15px;">
                 📊 View Updated Analytics
             </button>
         `;
 
-        // Clear Form
-        document.getElementById('fullName').value = "";
-        document.getElementById('programSelect').value = "";
-        document.getElementById('yearSelect').value = "";
-        document.getElementById('campusSelect').value = "";
-        document.getElementById('email').value = "";
-        document.getElementById('mobile').value = "";
+        // Clear form
+        document.getElementById('fullName').value = '';
+        document.getElementById('programSelect').value = '';
+        document.getElementById('yearSelect').value = '';
+        document.getElementById('campusSelect').value = '';
+        document.getElementById('email').value = '';
+        document.getElementById('mobile').value = '';
+        
+        // NEW: Reset image preview
+        document.getElementById('previewImg').src = '';
+        document.getElementById('previewImg').style.display = 'none';
+        document.querySelector('#imagePreview i').style.display = 'block';
+        uploadedImage = null;
     }
+   
+    // Show all students list with images
+    function showStudentList() {
+        closeAllDropdowns();
+        document.getElementById('welcomeSection').style.display = 'none';
 
-    // Show all students list
-        function showStudentList() {
-            closeAllDropdowns();
-            document.getElementById('welcomeSection').style.display = 'none';
-            
-            document.getElementById('dynamicContent').innerHTML = `
-                <h2>📋 All Registered Students (${students.length})</h2>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Name</th>
-                                <th>Program</th>
-                                <th>Year</th>
-                                <th>Campus</th>
-                                <th>Email</th>
-                                <th>Mobile</th>
-                                <th>Reg. Date</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${students.map(student => `
-                                <tr>
-                                    <td>${student.id}</td>
-                                    <td>${student.name}</td>
-                                    <td>${student.program}</td>
-                                    <td>${student.year}</td>
-                                    <td>${student.campus}</td>
-                                    <td>${student.email}</td>
-                                    <td>${student.mobile}</td>
-                                    <td>${student.regDate}</td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                </div>
-                <button class="action-btn" onclick="showAnalytics()" style="margin-top: 20px;">
-                    📊 View Analytics Dashboard
-                </button>
+        document.getElementById('dynamicContent').innerHTML = `
+        <h2>📃 All Registered Students (${students.length}) </h2>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Photo</th>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Program</th>
+                        <th>Year</th>
+                        <th>Campus</th>
+                        <th>Email</th>
+                        <th>Mobile</th>
+                        <th>Reg. Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${students.map(student => `
+                        <tr>
+                            <td>
+                                <img src="${student.image || `https://ui-avatars.com/api/?name=${encodeURIComponent(student.name)}&size=50&background=667eea&color=fff`}" 
+                                    alt="${student.name}" 
+                                    class="student-image">
+                            </td>
+                            <td>${student.id}</td>
+                            <td>${student.name}</td>
+                            <td>${student.program}</td>
+                            <td>${student.year}</td>
+                            <td>${student.campus}</td>
+                            <td>${student.email}</td>
+                            <td>${student.mobile}</td>
+                            <td>${student.regDate}</td>
+                        </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+            <button class="action-btn" onclick="showAnalytics()" style="margin-top: 20px;">
+                📊 View Analytics Dashboard
+            </button>
             `;
         }
 
